@@ -1,0 +1,12 @@
+/* (use the same style.css you already have for blog/courses) */
+:root{ --bg:#f6f7fb; --card:#fff; --accent:#1843c1; --muted:#6b7280; --success:#10b981; }
+*{box-sizing:border-box} body{margin:0;font-family:Inter, Arial, sans-serif;background:var(--bg);color:#111827;}
+.header{background:linear-gradient(90deg,#0f172a 0%, #1843c1 100%);color:#fff;padding:18px}
+.inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.container{max-width:1100px;margin:30px auto;padding:0 16px}
+.card{background:var(--card);padding:18px;border-radius:10px;box-shadow:0 6px 18px rgba(15,23,42,0.06)}
+.btn{padding:8px 12px;border-radius:8px;border:0;cursor:pointer;font-weight:600}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-ghost{background:transparent;border:1px solid #e6eef8;color:var(--accent)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:flex;align-items:center;justify-content:center;z-index:80}
+.modal{width:420px;max-width:95%;background:#fff;padding:16px;border-radius:10px}

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Courses - Coder Coder</title>
+  <link rel="stylesheet" href="stylee.css">
+</head>
+<body>
+  <header class="header">
+    <div class="inner">
+      <div class="brand">Coder Coder</div>
+      <nav class="nav">
+        <a href="courses.html">Courses</a>
+        <a href="blog.html">Blog</a>
+        <a href="#">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>Available Courses (Paid)</h2>
+
+          <!-- Course A -->
+          <div class="course">
+            <div class="info">
+              <h4>Complete Web Development (HTML, CSS, JS)</h4>
+              <div class="small">Start building real websites and projects.</div>
+            </div>
+            <div style="text-align:right">
+              <div class="badge-paid">Paid</div>
+              <div class="price">PKR 2,500</div>
+              <div style="margin-top:8px">
+                <button class="btn btn-primary" onclick="openPaymentModal('Complete Web Development', 2500)">Buy via EasyPaisa</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Course B -->
+          <div class="course">
+            <div class="info">
+              <h4>Python for Web & Automation</h4>
+              <div class="small">From basics to small automation scripts and web backends.</div>
+            </div>
+            <div style="text-align:right">
+              <div class="badge-paid">Paid</div>
+              <div class="price">PKR 3,500</div>
+              <div style="margin-top:8px">
+                <button class="btn btn-primary" onclick="openPaymentModal('Python for Web & Automation', 3500)">Buy via EasyPaisa</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Course C -->
+          <div class="course">
+            <div class="info">
+              <h4>React + Frontend Masterclass</h4>
+              <div class="small">Build fast interactive UIs using React + hooks + routing.</div>
+            </div>
+            <div style="text-align:right">
+              <div class="badge-paid">Paid</div>
+              <div class="price">PKR 4,500</div>
+              <div style="margin-top:8px">
+                <button class="btn btn-primary" onclick="openPaymentModal('React + Frontend Masterclass', 4500)">Buy via EasyPaisa</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <aside>
+        <div class="card sidebar">
+          <h4>How to pay (EasyPaisa)</h4>
+          <p class="small">
+            Press "Buy via EasyPaisa" on a course. A modal will open with the merchant EasyPaisa number and amount. You can copy details and complete payment from your EasyPaisa app (Send Money / Scan & Pay).
+          </p>
+
+          <h4 style="margin-top:10px">Need help?</h4>
+          <p class="small">Contact: +92 300 0000000 (replace with your support number)</p>
+
+          <a class="cta" href="blog.html">Read Free Articles</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Payment Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" onclick="closeModal(event)">
+    <div class="modal" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
+      <h3 id="modalTitle">Pay via EasyPaisa</h3>
+      <div id="modalCourse" style="font-weight:600;margin-top:6px"></div>
+
+      <div class="input-row" style="margin-top:12px">
+        <input id="epMerchant" placeholder="EasyPaisa Number (merchant) e.g. 03XXXXXXXXX" value="03XXXXXXXXX">
+      </div>
+
+      <div class="input-row" style="margin-top:10px">
+        <input id="epAmount" placeholder="Amount (PKR)" value="0">
+      </div>
+
+      <div class="small">Instructions: Open EasyPaisa app → Send Money (or Scan & Pay) → Enter merchant number & amount → Confirm payment. After payment, send screenshot to support.</div>
+
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn btn-primary" onclick="copyPayment()">Copy details</button>
+        <button class="btn btn-ghost" onclick="confirmPaid()">I Paid — Send Screenshot</button>
+        <button class="btn" onclick="closeModal()">Close</button>
+      </div>
+
+      <div id="copiedMsg" class="small" style="color:var(--success);display:none;margin-top:10px">Payment details copied to clipboard.</div>
+    </div>
+  </div>
+
+  <script>
+    /* courses.html - simple modal to show EasyPaisa payment info
+       IMPORTANT: Replace default merchant number with your actual EasyPaisa merchant number.
+       This is a client-side helper only; real payment verification requires server-side integration.
+    */
+
+    function openPaymentModal(courseName, amount){
+      document.getElementById('modalBackdrop').style.display = 'flex';
+      document.getElementById('modalCourse').textContent = courseName;
+      document.getElementById('modalTitle').textContent = 'Pay for "' + courseName + '"';
+      document.getElementById('epAmount').value = amount;
+      // optionally set default merchant number here if you have one
+      // document.getElementById('epMerchant').value = '03XXXXXXXXX';
+      document.getElementById('copiedMsg').style.display = 'none';
+    }
+
+    function closeModal(e){
+      if(e && e.target && e.target.id !== 'modalBackdrop') return;
+      document.getElementById('modalBackdrop').style.display = 'none';
+    }
+
+    function copyPayment(){
+      const merchant = document.getElementById('epMerchant').value.trim();
+      const amount = document.getElementById('epAmount').value.trim();
+      if(!merchant || !amount){
+        alert('Please enter merchant number and amount (or ask seller to fill them).');
+        return;
+      }
+      const text = `EasyPaisa Payment\nMerchant: ${merchant}\nAmount: PKR ${amount}\nNote: Payment for course`;
+      navigator.clipboard?.writeText(text).then(()=>{
+        document.getElementById('copiedMsg').style.display = 'block';
+      }).catch(()=>{
+        alert('Could not copy automatically. Please select and copy manually:\n\n' + text);
+      });
+    }
+
+    function confirmPaid(){
+      // This is placeholder. In production you would show a form to upload screenshot and contact details,
+      // or call your backend to verify payment via EasyPaisa APIs / webhook.
+      alert('Thank you! Please send your payment screenshot to support number. After verification we will give access.');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ur">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>About - Coder Coder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="inner">
+      <div class="brand">Coder Coder</div>
+      <nav class="nav">
+        <a href="courses.html">Courses</a>
+        <a href="blog.html">Blog</a>
+        <a href="#">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <h1>About</h1>
+      <p>
+        Main Devi onfire hun maii Pakistan ka aka Coder hon Maii Ider apni Course Sell krta hona Jisa ko 
+        Jis Mera Course Chayi Wo Muja sya Contact kr skta hai 
+      </p>
+
+      <hr>
+
+      <h3>Pay / Donate via EasyPaisa</h3>
+      <div id="merchantBox" class="card" style="margin-top:10px;">
+        <div><strong>EasyPaisa Merchant:</strong> <span id="merchantValue">Loading…</span></div>
+        <div style="margin-top:10px;">
+          <button id="copyBtn" class="btn btn-primary">Copy details</button>
+          <button id="showPayModal" class="btn btn-ghost">Open Payment Modal</button>
+          <button id="adminBtn" class="btn" style="margin-left:8px;">Admin: Set Merchant</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Simple Payment Modal -->
+  <div id="payModal" class="modal-backdrop" style="display:none;" onclick="closePayModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3>EasyPaisa Payment</h3>
+      <div style="margin-top:8px">Merchant: <span id="modalMerchant"></span></div>
+      <div style="margin-top:10px">
+        <input id="payAmount" placeholder="Amount (PKR)" />
+      </div>
+      <div style="margin-top:10px; display:flex; gap:8px;">
+        <button class="btn btn-primary" onclick="copyPay()">Copy payment details</button>
+        <button class="btn" onclick="closePayModal()">Close</button>
+      </div>
+      <div id="payCopied" style="color:green; display:none; margin-top:8px">Copied to clipboard</div>
+    </div>
+  </div>
+
+  <script>
+    // load merchant on page load
+    async function loadMerchant(){
+      try{
+        const res = await fetch('/api/merchant');
+        const j = await res.json();
+        const m = j.merchant || '';
+        document.getElementById('merchantValue').textContent = m || 'Not set';
+        document.getElementById('modalMerchant').textContent = m || '(not set)';
+      }catch(e){
+        document.getElementById('merchantValue').textContent = 'Error';
+        console.error(e);
+      }
+    }
+
+    // copy details button
+    document.getElementById('copyBtn').addEventListener('click', async ()=>{
+      const txt = document.getElementById('merchantValue').textContent;
+      if(!txt || txt === 'Not set' || txt === 'Loading…') { alert('Merchant not available'); return; }
+      const text = `EasyPaisa Merchant: ${txt}`;
+      try{
+        await navigator.clipboard.writeText(text);
+        alert('Copied: ' + text);
+      }catch(e){
+        alert('Copy failed — select and copy manually:\n' + text);
+      }
+    });
+
+    // payment modal
+    document.getElementById('showPayModal').addEventListener('click', ()=>{
+      document.getElementById('payModal').style.display = 'flex';
+      document.getElementById('payCopied').style.display = 'none';
+    });
+    function closePayModal(e){ if(e && e.target && e.target.id !== 'payModal') return; document.getElementById('payModal').style.display='none'; }
+    async function copyPay(){
+      const merchant = document.getElementById('modalMerchant').textContent;
+      const amount = document.getElementById('payAmount').value || '';
+      if(!merchant){ alert('Merchant not set'); return; }
+      const text = `EasyPaisa Payment\nMerchant: ${merchant}\nAmount: PKR ${amount}`;
+      try{ await navigator.clipboard.writeText(text); document.getElementById('payCopied').style.display='block'; }
+      catch(e){ alert('Copy failed. ' + text); }
+    }
+
+    // Admin: set merchant (simple flow: prompts for admin key)
+    document.getElementById('adminBtn').addEventListener('click', async ()=>{
+      const adminKey = prompt('Enter ADMIN KEY (secret):');
+      if(!adminKey) return;
+      const newMerchant = prompt('Enter EasyPaisa merchant number (e.g. 03XXXXXXXXX):');
+      if(!newMerchant) return;
+      try{
+        const res = await fetch('/api/admin_merchant', {
+          method:'POST',
+          headers:{ 'Content-Type':'application/json', 'X-ADMIN-KEY': adminKey },
+          body: JSON.stringify({ merchant: newMerchant.trim() })
+        });
+        const j = await res.json();
+        if(res.ok) {
+          alert('Merchant saved (local). NOTE: on Vercel persistence may require setting env var in Project Settings.');
+          loadMerchant();
+        } else {
+          alert('Error: ' + (j.error || JSON.stringify(j)));
+        }
+      }catch(e){ alert('Request failed'); console.error(e); }
+    });
+
+    loadMerchant();
+  </script>
+</body>
+</html>
